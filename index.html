@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Controle de Inventário - PAUÁ PARQUE</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+    background: #f5f7f5;
+    color: #222;
+    min-height: 100vh;
+  }
+
+  .top-accent {
+    height: 5px;
+    background: linear-gradient(90deg, #2d7a3a, #4caf50, #2d7a3a);
+  }
+
+  header {
+    background: #fff;
+    border-bottom: 1px solid #e0ece0;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(45,122,58,0.07);
+  }
+
+  .logo {
+    font-size: 22px;
+    font-weight: 800;
+    color: #2d7a3a;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .logo span {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    color: #7ab87a;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .header-title h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a4a24;
+    text-align: center;
+    letter-spacing: 0.3px;
+  }
+
+  .chart-icon {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 22px;
+  }
+
+  .chart-icon .bar {
+    width: 5px;
+    background: #2d7a3a;
+    border-radius: 2px 2px 0 0;
+  }
+
+  .chart-icon .bar:nth-child(1) { height: 10px; }
+  .chart-icon .bar:nth-child(2) { height: 16px; }
+  .chart-icon .bar:nth-child(3) { height: 22px; }
+  .chart-icon .bar:nth-child(4) { height: 13px; }
+
+  .header-spacer {
+    width: 160px;
+  }
+
+  .main-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 28px 24px 40px;
+  }
+
+  /* Search */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 22px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #2d7a3a;
+    pointer-events: none;
+  }
+
+  #searchInput {
+    width: 100%;
+    padding: 14px 18px 14px 48px;
+    border: 2px solid #c8e6c9;
+    border-radius: 10px;
+    font-size: 15px;
+    color: #222;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 8px rgba(45,122,58,0.06);
+  }
+
+  #searchInput:focus {
+    border-color: #2d7a3a;
+    box-shadow: 0 0 0 3px rgba(45,122,58,0.12);
+  }
+
+  #searchInput::placeholder { color: #aac8aa; }
+
+  /* Stat Cards */
+  .stats-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 26px;
+  }
+
+  .stat-card {
+    flex: 1;
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px 28px;
+    border: 1px solid #e0ece0;
+    box-shadow: 0 2px 10px rgba(45,122,58,0.07);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #7ab87a;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .stat-value {
+    font-size: 38px;
+    font-weight: 800;
+    color: #2d7a3a;
+    line-height: 1.1;
+  }
+
+  .stat-desc {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 2px;
+  }
+
+  /* Table */
+  .table-wrapper {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e0ece0;
+    box-shadow: 0 2px 12px rgba(45,122,58,0.07);
+    overflow: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  thead tr {
+    background: #2d7a3a;
+  }
+
+  thead th {
+    padding: 13px 14px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 11.5px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+
+  thead th:last-child { border-right: none; }
+
+  thead th.col-saldo { text-align: center; }
+
+  tbody tr:nth-child(odd) { background: #fff; }
+  tbody tr:nth-child(even) { background: #f0f7f0; }
+
+  tbody tr {
+    transition: background 0.15s;
+    border-bottom: 1px solid #e8f4e8;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+
+  tbody tr:hover { background: #d4edda !important; }
+
+  td {
+    padding: 10px 14px;
+    color: #333;
+    vertical-align: middle;
+    border-right: 1px solid #e8f4e8;
+  }
+
+  td:last-child { border-right: none; }
+
+  td.col-id {
+    font-size: 12px;
+    color: #888;
+    white-space: nowrap;
+    max-width: 120px;
+  }
+
+  td.col-item {
+    font-weight: 600;
+    color: #1a4a24;
+    min-width: 160px;
+  }
+
+  td.col-localizacao {
+    color: #444;
+    white-space: nowrap;
+  }
+
+  td.col-marca {
+    color: #555;
+    white-space: nowrap;
+  }
+
+  td.col-responsavel {
+    font-size: 12.5px;
+    color: #555;
+    max-width: 220px;
+  }
+
+  td.col-saldo {
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .saldo-badge {
+    display: inline-block;
+    background: #e8f5e9;
+    color: #2d7a3a;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 3px 12px;
+    border-radius: 20px;
+    border: 1px solid #c8e6c9;
+    min-width: 36px;
+    text-align: center;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 52px 20px;
+    color: #aaa;
+    font-size: 15px;
+  }
+
+  .no-results svg {
+    display: block;
+    margin: 0 auto 12px;
+    opacity: 0.3;
+  }
+
+  /* Scrollable table body on small screens */
+  @media (max-width: 900px) {
+    .table-wrapper { overflow-x: auto; }
+    .stats-row { flex-direction: column; }
+    header { flex-direction: column; gap: 10px; }
+    .header-spacer { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .main-content { padding: 16px 10px 30px; }
+    .stat-value { font-size: 28px; }
+    .header-title h1 { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-accent"></div>
+
+<header>
+  <div class="logo">
+    PAUÁ PARQUE
+    <span>Gestão de Ativos</span>
+  </div>
+  <div class="header-title">
+    <div class="chart-icon" aria-hidden="true">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+    <h1>Painel de Controle de Inventário</h1>
+  </div>
+  <div class="header-spacer"></div>
+</header>
+
+<div class="main-content">
+
+  <div class="search-wrap">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input type="text" id="searchInput" placeholder="Digite o nome do item, marca, localização, ID ou responsável..." autocomplete="off" />
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Linhas encontradas</div>
+      <div class="stat-value" id="statCount">0</div>
+      <div class="stat-desc">itens no filtro atual</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Soma Total do Saldo</div>
+      <div class="stat-value" id="statSum">0</div>
+      <div class="stat-desc">unidades somadas</div>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <table id="inventoryTable">
+      <thead>
+        <tr>
+          <th>SKU / ID</th>
+          <th>Item</th>
+          <th>Localização</th>
+          <th>Marca / Modelo</th>
+          <th>Responsável</th>
+          <th class="col-saldo">Saldo</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+const inventoryData = [
+{"id":"649","localizacao":"Bilheteria","item":"Notebook","marca":"HP","saldo":1,"responsavel":"Uso Bilheteria/ Paloma"},
+{"id":"650","localizacao":"Bilheteria","item":"Notebook","marca":"HP","saldo":1,"responsavel":"Uso Bilheteria/Larissa"},
+{"id":"651","localizacao":"Bilheteria","item":"Notebook","marca":"HP","saldo":1,"responsavel":"Uso Bilheteria/Jazmin"},
+{"id":"652","localizacao":"Bilheteria","item":"PC","marca":"DELL","saldo":1,"responsavel":"Uso Bilheteria/Antecipado"},
+{"id":"4000","localizacao":"Bilheteria","item":"Notebook","marca":"LENOVO","saldo":1,"responsavel":"Uso Bilheteria/Socio TUNA"},
+{"id":"653","localizacao":"Bilheteria","item":"PC","marca":"DELL","saldo":1,"responsavel":"Uso Bilheteria/Antecipado"},
+{"id":"654","localizacao":"Bilheteria","item":"Notebook","marca":"ASUS","saldo":1,"responsavel":"Uso Comercial/Luiz Fernando"},
+{"id":"655","localizacao":"Bilheteria","item":"Notebook","marca":"ACER","saldo":1,"responsavel":"Uso Comercial/Ana Julia"},
+{"id":"656","localizacao":"Bilheteria","item":"Impressora","marca":"BROTHER","saldo":1,"responsavel":"Uso ADM/Bilheteria"},
+{"id":"657","localizacao":"Bilheteria","item":"Impressora","marca":"EPSON","saldo":1,"responsavel":"Uso ADM/Bilheteria"},
+{"id":"658","localizacao":"Bilheteria","item":"Tablet","marca":"SANSUNG","saldo":1,"responsavel":"Uso Bileteria/Larissa"},
+{"id":"659","localizacao":"Bilheteria","item":"Tablet","marca":"SANSUNG","saldo":1,"responsavel":"Uso Bilheteria/Henner"},
+{"id":"660","localizacao":"Bilheteria","item":"Mouse","marca":"C3TECH","saldo":1,"responsavel":"Uso Bilheteria/ Paloma"},
+{"id":"661","localizacao":"Bilheteria","item":"Mouse","marca":"LOGITECH","saldo":1,"responsavel":"Uso Bilheteria/Antecipado"},
+{"id":"662","localizacao":"Bilheteria","item":"Mouse","marca":"LOGITECH","saldo":1,"responsavel":"Uso Bilheteria/Antecipado"},
+{"id":"663","localizacao":"Bilheteria","item":"Tablet","marca":"SANSUNG","saldo":1,"responsavel":"Uso Bilheteria/Jazmin"},
+{"id":"664","localizacao":"Bilheteria","item":"Televisão","marca":"SANSUNG","saldo":1,"responsavel":"Uso Bilheteria"},
+{"id":"665","localizacao":"Bilheteria","item":"Televisão","marca":"SANSUNG","saldo":1,"responsavel":"Uso Bilheteria"},
+{"id":"666","localizacao":"Bilheteria","item":"Celular A15","marca":"SANSUNG","saldo":1,"responsavel":"Uso Bilheteria"},
+{"id":"667","localizacao":"Bilheteria","item":"Toten","marca":"ATMtoten32","saldo":1,"responsavel":"Uso Bilheteria"},
+{"id":"668","localizacao":"Bilheteria","item":"Maquininha Toten","marca":"STONE","saldo":1,"responsavel":"Uso Bilheteria"},
+{"id":"669","localizacao":"Bilheteria","item":"Maquininha Guichê","marca":"CIELO","saldo":1,"responsavel":"Uso Bilheteria/Jazmin"},
+{"id":"670","localizacao":"Bilheteria","item":"Maquininha Guichê","marca":"CIELO","saldo":1,"responsavel":"Uso Bilheteria/Jazmin"},
+{"id":"671","localizacao":"Bilheteria","item":"Maquininha Tuná","marca":"CIELO","saldo":1,"responsavel":"Uso Bilheteria/Henner"},
+{"id":"672","localizacao":"Bilheteria","item":"Maquininha Tuná","marca":"CIELO","saldo":1,"responsavel":"Uso Bilheteria/Henner"},
+{"id":"673","localizacao":"Bilheteria","item":"Maquininha Guiche","marca":"CIELO","saldo":1,"responsavel":"Uso Bilheteria/Larissa"},
+{"id":"674","localizacao":"Bilheteria","item":"Maquininha Guichê","marca":"CIELO","saldo":1,"responsavel":"Usa Bilheteria/Larissa"},
+{"id":"675","localizacao":"Bilheteria","item":"Maquininha Guichê","marca":"CIELO","saldo":1,"responsavel":"Uso Bilheteria/Paloma"},
+{"id":"676","localizacao":"Bilheteria","item":"Maquininha Guichê","marca":"CIELO","saldo":1,"responsavel":"Uso Bilheteria/Paloma"},
+{"id":"677","localizacao":"Bilheteria","item":"Teclado PC","marca":"5+","saldo":1,"responsavel":"Uso Bilheteria/Antecipado"},
+{"id":"678","localizacao":"Bilheteria","item":"Teclado PC","marca":"DELL","saldo":1,"responsavel":"Uso Bilheteria/Antecipado"},
+{"id":"679","localizacao":"Bilheteria","item":"CPU","marca":"DELL","saldo":1,"responsavel":"Uso Bilheteria/Antecipado"},
+{"id":"680","localizacao":"Bilheteria","item":"CPU","marca":"DELL","saldo":1,"responsavel":"Uso Bilheteria/Antecipado"},
+{"id":"681","localizacao":"Bilheteria","item":"Caixa de Energia","marca":"TS SARAH","saldo":1,"responsavel":"Uso Bilheteria/Antecipado"},
+{"id":"682","localizacao":"Bilheteria","item":"Leitor Codigo","marca":"ELGIN","saldo":1,"responsavel":"Uso Bilheteria/Antecipado"},
+{"id":"683","localizacao":"Bilheteria","item":"Carregador Notebook","marca":"HP","saldo":1,"responsavel":"Uso Bilheteria/Jazmin"},
+{"id":"961","localizacao":"Tirolesa","item":"Notebook","marca":"DELL","saldo":1,"responsavel":"Jaqueline (gerente de aventuras)"},
+{"id":"963","localizacao":"Tirolesa","item":"Notebook","marca":"DELL","saldo":1,"responsavel":"Gabriela, Mateus (Colaboradores)"},
+{"id":"968","localizacao":"Tirolesa","item":"Tablet","marca":"SAMSUNG","saldo":1,"responsavel":"Gabriela, Mateus (Colaboradores)"},
+{"id":"962","localizacao":"Tirolesa","item":"Caixa de som boombox","marca":"JBL","saldo":1,"responsavel":"Gabriela, Mateus (Colaboradores)"},
+{"id":"Descarte Avaria","localizacao":"Tirolesa","item":"Mouse","marca":"MULTILASER","saldo":3,"responsavel":"Gabriela, Mateus (Colaboradores)"},
+{"id":"969","localizacao":"Tirolesa","item":"Tapetinho vermelho para mouse","marca":"MULTILASER","saldo":1,"responsavel":"Gabriela, Mateus (Colaboradores)"},
+{"id":"970","localizacao":"Tirolesa","item":"Tapetinho preto para mouse","marca":"Max print","saldo":1,"responsavel":"Jaqueline (gerente de aventuras)"},
+{"id":"971","localizacao":"Tirolesa","item":"Gravador elétrico GRV","marca":"Vonder","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"960","localizacao":"Tirolesa","item":"Cabo Eletrico Notebook Receptivo","marca":"Dell","saldo":1,"responsavel":"Gabriela, Mateus (Colaboradores)"},
+{"id":"964","localizacao":"Tirolesa","item":"Cabo Eletrico Notebook Receptivo","marca":"Dell","saldo":1,"responsavel":"Jaqueline (gerente de aventuras)"},
+{"id":"965","localizacao":"Tirolesa","item":"Freezer branco","marca":"Consul","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"955","localizacao":"Tirolesa","item":"Maquina de cartão LIO","marca":"Cielo","saldo":1,"responsavel":"Gabriela, Mateus e Jaqueline"},
+{"id":"972","localizacao":"Tirolesa","item":"Cadeirinha Arnes T0","marca":"Inova Safety","saldo":13,"responsavel":"Uso comum tirolesa"},
+{"id":"966","localizacao":"Tirolesa","item":"Cadeirinha Arnes T0","marca":"Inova Safety","saldo":15,"responsavel":"Uso comum tirolesa"},
+{"id":"951","localizacao":"Tirolesa","item":"Cadeirinha Arnes T1","marca":"Inova Safety","saldo":24,"responsavel":"Uso comum tirolesa"},
+{"id":"952","localizacao":"Tirolesa","item":"Cadeirinha Arnes T2","marca":"Inova Safety","saldo":34,"responsavel":"Uso comum tirolesa"},
+{"id":"943","localizacao":"Tirolesa","item":"Coletes Tam U","marca":"Inova Safety","saldo":10,"responsavel":"Uso comum tirolesa"},
+{"id":"950","localizacao":"Tirolesa","item":"Gaiola de equipamentos","marca":"S/M","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"949","localizacao":"Tirolesa","item":"Lokkers","marca":"S/M","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"944","localizacao":"Tirolesa","item":"Cadeado de Chaves","marca":"Stam","saldo":7,"responsavel":"Uso comum tirolesa"},
+{"id":"945","localizacao":"Tirolesa","item":"Cadeado de Senha","marca":"Stam","saldo":2,"responsavel":"Uso comum tirolesa"},
+{"id":"946","localizacao":"Tirolesa","item":"Pasta para notebook","marca":"Air","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"957","localizacao":"Tirolesa","item":"Radio Receptivo","marca":"Motorola","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"956","localizacao":"Tirolesa","item":"Radio Plataforma","marca":"Motorola","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"958","localizacao":"Tirolesa","item":"Radio Plataforma","marca":"Motorola","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"959","localizacao":"Tirolesa","item":"Radio Plataforma","marca":"Motorola","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"954","localizacao":"Tirolesa","item":"Radio Plataforma","marca":"Motorola","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"967","localizacao":"Tirolesa","item":"Balança em uso","marca":"Balmak","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"953","localizacao":"Tirolesa","item":"Garrafa termica Café","marca":"MOR","saldo":2,"responsavel":"Uso comum tirolesa"},
+{"id":"947","localizacao":"Tirolesa","item":"Fita regulável Verdes","marca":"","saldo":36,"responsavel":"Uso comum tirolesa"},
+{"id":"948","localizacao":"Tirolesa","item":"Fita regulável Vermelhas","marca":"","saldo":21,"responsavel":"Uso comum tirolesa"},
+{"id":"937","localizacao":"Tirolesa","item":"Capacetes Clientes Infantil","marca":"","saldo":5,"responsavel":"Uso comum tirolesa"},
+{"id":"938","localizacao":"Tirolesa","item":"Capacetes Clientes Adulto","marca":"","saldo":22,"responsavel":"Uso comum tirolesa"},
+{"id":"939","localizacao":"Tirolesa","item":"Capacete Ultra Safe Branco","marca":"","saldo":3,"responsavel":"Uso comum tirolesa"},
+{"id":"940","localizacao":"Tirolesa","item":"Capacete Montana preto","marca":"","saldo":22,"responsavel":"Uso comum tirolesa"},
+{"id":"941","localizacao":"Tirolesa","item":"Polia twister","marca":"","saldo":52,"responsavel":"Uso comum tirolesa"},
+{"id":"942","localizacao":"Tirolesa","item":"Polias Hawk","marca":"","saldo":32,"responsavel":"Uso comum tirolesa"},
+{"id":"931","localizacao":"Tirolesa","item":"Polia Petz","marca":"","saldo":4,"responsavel":"Uso comum tirolesa"},
+{"id":"932","localizacao":"Tirolesa","item":"Moaquetão Auxiliar Roxo","marca":"","saldo":11,"responsavel":"Uso comum tirolesa"},
+{"id":"933","localizacao":"Tirolesa","item":"Moaquetão Auxiliar Azul","marca":"","saldo":10,"responsavel":"Uso comum tirolesa"},
+{"id":"934","localizacao":"Tirolesa","item":"Moaquetão trava dupla","marca":"","saldo":74,"responsavel":"Uso comum tirolesa"},
+{"id":"935","localizacao":"Tirolesa","item":"Mosquetão Aço dourado","marca":"","saldo":2,"responsavel":"Uso comum tirolesa"},
+{"id":"936","localizacao":"Tirolesa","item":"Mosquetão Aço Trava tripla","marca":"","saldo":74,"responsavel":"Uso comum tirolesa"},
+{"id":"925","localizacao":"Tirolesa","item":"Mosquetão Rosca p/ Talabarte","marca":"","saldo":8,"responsavel":"Uso comum tirolesa"},
+{"id":"926","localizacao":"Tirolesa","item":"Talabarte Condutor","marca":"","saldo":8,"responsavel":"Uso comum tirolesa"},
+{"id":"927","localizacao":"Tirolesa","item":"Polia Simples Petz (freio)","marca":"","saldo":4,"responsavel":"Uso comum tirolesa"},
+{"id":"928","localizacao":"Tirolesa","item":"Mochila Estanque","marca":"","saldo":4,"responsavel":"Uso comum tirolesa"},
+{"id":"929","localizacao":"Tirolesa","item":"Caixa Organizadora preta","marca":"","saldo":8,"responsavel":"Uso comum tirolesa"},
+{"id":"930","localizacao":"Tirolesa","item":"Paquimetro","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"919","localizacao":"Tirolesa","item":"Perneira/ Caneleira","marca":"","saldo":4,"responsavel":"Uso comum tirolesa"},
+{"id":"920","localizacao":"Tirolesa","item":"Óculos Proteção individual","marca":"","saldo":21,"responsavel":"Uso comum tirolesa"},
+{"id":"921","localizacao":"Tirolesa","item":"Luva Pigmentada pares","marca":"","saldo":4,"responsavel":"Uso comum tirolesa"},
+{"id":"922","localizacao":"Tirolesa","item":"Malha rápida","marca":"","saldo":8,"responsavel":"Uso comum tirolesa"},
+{"id":"923","localizacao":"Tirolesa","item":"Solteira industrial","marca":"","saldo":8,"responsavel":"Uso comum tirolesa"},
+{"id":"924","localizacao":"Tirolesa","item":"Solteira de corda Cliente","marca":"","saldo":9,"responsavel":"Uso comum tirolesa"},
+{"id":"913","localizacao":"Tirolesa","item":"Corda ancoragem condutor","marca":"","saldo":4,"responsavel":"Uso comum tirolesa"},
+{"id":"914","localizacao":"Tirolesa","item":"Cordas de freio","marca":"","saldo":4,"responsavel":"Uso comum tirolesa"},
+{"id":"915","localizacao":"Tirolesa","item":"Corda Auxiliar Resgate","marca":"","saldo":4,"responsavel":"Uso comum tirolesa"},
+{"id":"916","localizacao":"Tirolesa","item":"Cordas backup (recorte) Longa","marca":"","saldo":8,"responsavel":"Uso comum tirolesa"},
+{"id":"917","localizacao":"Tirolesa","item":"Cordas backup (recorte) Curta","marca":"","saldo":15,"responsavel":"Uso comum tirolesa"},
+{"id":"918","localizacao":"Tirolesa","item":"Carregador Tipo C","marca":"","saldo":4,"responsavel":"Uso comum tirolesa"},
+{"id":"907","localizacao":"Tirolesa","item":"Mangueiras","marca":"","saldo":2,"responsavel":"Uso comum tirolesa"},
+{"id":"908","localizacao":"Tirolesa","item":"Vassoura","marca":"","saldo":5,"responsavel":"Uso comum tirolesa"},
+{"id":"909","localizacao":"Tirolesa","item":"Rodo","marca":"","saldo":4,"responsavel":"Uso comum tirolesa"},
+{"id":"910","localizacao":"Tirolesa","item":"Bebedouro","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"911","localizacao":"Tirolesa","item":"Armário","marca":"","saldo":2,"responsavel":"Uso comum tirolesa"},
+{"id":"912","localizacao":"Tirolesa","item":"Espanador","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"901","localizacao":"Tirolesa","item":"Galão Pulverizador","marca":"","saldo":2,"responsavel":"Uso comum tirolesa"},
+{"id":"902","localizacao":"Tirolesa","item":"Ventilador Teto","marca":"","saldo":2,"responsavel":"Uso comum tirolesa"},
+{"id":"903","localizacao":"Tirolesa","item":"Radio caixinhas","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"904","localizacao":"Tirolesa","item":"Caixa Térmica Verde","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"905","localizacao":"Tirolesa","item":"Lixeira Preta","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"906","localizacao":"Tirolesa","item":"Prateleira Aço inox","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"895","localizacao":"Tirolesa","item":"Rastelo Ferro","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"896","localizacao":"Tirolesa","item":"Rastelo Plastico","marca":"","saldo":2,"responsavel":"Uso comum tirolesa"},
+{"id":"897","localizacao":"Tirolesa","item":"Enchada","marca":"","saldo":2,"responsavel":"Uso comum tirolesa"},
+{"id":"898","localizacao":"Tirolesa","item":"Cadeira Plastico","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"899","localizacao":"Tirolesa","item":"Mesa Plastico","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"900","localizacao":"Tirolesa","item":"Balde Preto","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"889","localizacao":"Tirolesa","item":"rodo","marca":"","saldo":2,"responsavel":"Uso comum tirolesa"},
+{"id":"890","localizacao":"Tirolesa","item":"Escova de Corda","marca":"","saldo":2,"responsavel":"Uso comum tirolesa"},
+{"id":"891","localizacao":"Tirolesa","item":"Escova de roupa","marca":"","saldo":3,"responsavel":"Uso comum tirolesa"},
+{"id":"892","localizacao":"Tirolesa","item":"Vassoura","marca":"","saldo":5,"responsavel":"Uso comum tirolesa"},
+{"id":"893","localizacao":"Tirolesa","item":"Pá","marca":"","saldo":2,"responsavel":"Uso comum tirolesa"},
+{"id":"894","localizacao":"Tirolesa","item":"Galão 5 L Vermelho","marca":"","saldo":4,"responsavel":"Uso comum tirolesa"},
+{"id":"883","localizacao":"Tirolesa","item":"Galão 9 L Azul","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"884","localizacao":"Tirolesa","item":"Galão 5 L Azul","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"885","localizacao":"Tirolesa","item":"Mesa Equipamentos","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"886","localizacao":"Tirolesa","item":"Bancos","marca":"","saldo":4,"responsavel":"Uso comum tirolesa"},
+{"id":"887","localizacao":"Tirolesa","item":"Kit PS Bolsa e Maca","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"888","localizacao":"Tirolesa","item":"Extintor","marca":"","saldo":5,"responsavel":"Uso comum tirolesa"},
+{"id":"877","localizacao":"Tirolesa","item":"Escada 3 degraus","marca":"","saldo":1,"responsavel":"Uso comum tirolesa"},
+{"id":"109","localizacao":"Loja","item":"PATELEIRA DE EUCALIPTO G","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"110","localizacao":"Loja","item":"PATELEIRA DE EUCALIPTO G","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"111","localizacao":"Loja","item":"ARMARIO MDF G","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"112","localizacao":"Loja","item":"ARMARIO MDF G","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"113","localizacao":"Loja","item":"BALCÃO CAIXA","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"114","localizacao":"Loja","item":"BALCÃO CAIXA","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"115","localizacao":"Loja","item":"UNIFILA DE EUCALIPTO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"116","localizacao":"Loja","item":"UNIFILA DE EUCALIPTO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"117","localizacao":"Loja","item":"UNIFILA DE EUCALIPTO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"118","localizacao":"Loja","item":"UNIFILA DE EUCALIPTO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"119","localizacao":"Loja","item":"UNIFILA DE EUCALIPTO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"120","localizacao":"Loja","item":"UNIFILA DE EUCALIPTO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"121","localizacao":"Loja","item":"APARADOR DE EUCALIPTO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"122","localizacao":"Loja","item":"ARARA DE EUCALIPTO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"123","localizacao":"Loja","item":"PRATELEIRA PAINEIL DE EUCALIPTO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"124","localizacao":"Loja","item":"PRATELEIRA PAINEL DE EUCALIPTO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"125","localizacao":"Loja","item":"MESA MDF G","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"126","localizacao":"Loja","item":"MESA MDF G","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"127","localizacao":"Loja","item":"MESA MDF G","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"128","localizacao":"Loja","item":"MESA MDF P","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"129","localizacao":"Loja","item":"MESA MDF P","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"130","localizacao":"Loja","item":"MESA MDF P","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"131","localizacao":"Loja","item":"MESA CARRETEL","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"132","localizacao":"Loja","item":"MESA CARRETEL","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"133","localizacao":"Loja","item":"EXPOSITOR DE ÓCULOS","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"134","localizacao":"Loja","item":"EXPOSITOR DE ÓCULOS","marca":"MORMAII","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"135","localizacao":"Loja","item":"GAVETA DE ÓCULOS","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"136","localizacao":"Loja","item":"REFRIGERADOR 2 PORTAS","marca":"REFRIMATE","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"137","localizacao":"Loja","item":"REFRIGERADOR VESTICAL","marca":"METALFRIO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"138","localizacao":"Loja","item":"MAQUINA DE CAPUCCINO","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"139","localizacao":"Loja","item":"ARMARIO COLMEIA MDF","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"140","localizacao":"Loja","item":"APARADOR DE MDF","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"141","localizacao":"Loja","item":"SAPATEIRA G","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"142","localizacao":"Loja","item":"SAPATEIRA P","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"143","localizacao":"Loja","item":"MAQUINA DE AROMA","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"144","localizacao":"Loja","item":"MAQUINA DE AROMA","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"145","localizacao":"Loja","item":"MAQUINA DE AROMA","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"146","localizacao":"Loja","item":"AR CONDICIONADO","marca":"MIDEIA","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"147","localizacao":"Loja","item":"AR CONDICIONADO","marca":"ELGIN","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"148","localizacao":"Loja","item":"AR CONDICIONADO","marca":"ELGIN","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"149","localizacao":"Loja","item":"AR CONDICIONADO","marca":"ELGIN","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"150","localizacao":"Loja","item":"AR CONDICIONADO","marca":"MIDEIA","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"151","localizacao":"Loja","item":"ESTANTE DE DECORAÇÃO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"152","localizacao":"Loja","item":"PUFF MARROM CAMURÇA","marca":"MERCADÃO DOS PUFFS","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"153","localizacao":"Loja","item":"PUFF MARROM CORINO","marca":"MERCADÃO DOS PUFFS","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"154","localizacao":"Loja","item":"PUFF MARROM CORINO","marca":"MERCADÃO DOS PUFFS","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"155","localizacao":"Loja","item":"PORTA TOALHA","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"156","localizacao":"Loja","item":"QUADRO DE IMÃ","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"157","localizacao":"Loja","item":"CUBO MDF G","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"158","localizacao":"Loja","item":"CUBO MDF P","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"159","localizacao":"Loja","item":"CUBO MDF P","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"160","localizacao":"Loja","item":"CUBO MDF P","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"161","localizacao":"Loja","item":"CUBO MDF P","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"162","localizacao":"Loja","item":"CUBO MDF P","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"163","localizacao":"Loja","item":"ARRARA COM BASE/GAVETA","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"164","localizacao":"Loja","item":"ARRARA COM BASE/GAVETA","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"165","localizacao":"Loja","item":"GAVETEIRO DE CHÃO DUPLO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"166","localizacao":"Loja","item":"GAVETEIRO DE CHÃO DUPLO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"167","localizacao":"Loja","item":"GAVETEIRO DE CHÃO DUPLO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"168","localizacao":"Loja","item":"GAVETEIRO DE CHÃO DUPLO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"169","localizacao":"Loja","item":"GAVETEIRO DE CHÃO DUPLO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"170","localizacao":"Loja","item":"GAVETEIRO DE CHÃO DUPLO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"171","localizacao":"Loja","item":"GAVETEIRO DE CHÃO DUPLO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"172","localizacao":"Loja","item":"GAVETEIRO DE CHÃO DUPLO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"173","localizacao":"Loja","item":"GAVETEIRO DE CHÃO DUPLO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"174","localizacao":"Loja","item":"GAVETEIRO DE CHÃO DUPLO","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"175","localizacao":"Loja","item":"TABLADO EXPOSITOR","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"176","localizacao":"Loja","item":"TABLADO EXPOSITOR","marca":"PLANEJADO","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"177","localizacao":"Loja","item":"MANEQUIM MASCULINO COMP","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"178","localizacao":"Loja","item":"MANEQUIM MASCULINO COMP","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"179","localizacao":"Loja","item":"MANEQUIM FEMININO COMP","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"180","localizacao":"Loja","item":"MANEQUIM FEMININO COMP","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"181","localizacao":"Loja","item":"MANEQUIM FEMININO COMP","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"182","localizacao":"Loja","item":"MANEQUIM FEMININO COMP","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"183","localizacao":"Loja","item":"MANEQUIM BUSTO MASC","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"184","localizacao":"Loja","item":"MANEQUIM BUSTO MASC","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"185","localizacao":"Loja","item":"MANEQUIM BUSTO FEM","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"186","localizacao":"Loja","item":"MANEQUIM BUSTO FEM","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"187","localizacao":"Loja","item":"MANEQUIM BUSTO FEM","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"188","localizacao":"Loja","item":"MANEQUIM BUSTO INFANTIL","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"189","localizacao":"Loja","item":"MANEQUIM BUSTO INFANTIL","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"190","localizacao":"Loja","item":"MANEQUIM INFANTIL FEM COMP","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"191","localizacao":"Loja","item":"MANEQUIM INFANTIL MASC COMP","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"192","localizacao":"Loja","item":"MAQUINA DE CARTÃO","marca":"CIELO","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"193","localizacao":"Loja","item":"MAQUINA DE CARTÃO","marca":"CIELO","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"194","localizacao":"Loja","item":"MAQUINA DE CARTÃO","marca":"CIELO","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"195","localizacao":"Loja","item":"MAQUINA DE CARTÃO","marca":"CIELO","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"196","localizacao":"Loja","item":"LEITOR DE CÓDIGO DE BARRAS","marca":"ELGIN","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"197","localizacao":"Loja","item":"LEITOR DE CÓDIGO DE BARRAS","marca":"ELGIN","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"198","localizacao":"Loja","item":"LEITOR DE CÓDIGO DE BARRAS","marca":"ELGIN","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"199","localizacao":"Loja","item":"GRAMPEADOR","marca":"JOCAR OFFICE","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"200","localizacao":"Loja","item":"GRAMPEADOR","marca":"JOCAR OFFICE","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"201","localizacao":"Loja","item":"GRAMPEADOR","marca":"GENMES","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"202","localizacao":"Loja","item":"GRAMPEADOR","marca":"MASTERPRINT","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"203","localizacao":"Loja","item":"MOUSE COM FIO","marca":"TAICON","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"204","localizacao":"Loja","item":"MOUSE COM FIO","marca":"TAICON","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"205","localizacao":"Loja","item":"MOUSE COM FIO","marca":"TAICON","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"206","localizacao":"Loja","item":"TECLADO DE COMPUTADOR","marca":"TAICON","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"207","localizacao":"Loja","item":"TECLADO DE COMPUTADOR","marca":"TAICON","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"208","localizacao":"Loja","item":"TECLADO DE COMPUTADOR","marca":"TAICON","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"209","localizacao":"Loja","item":"MONITOR DE COMPUTADOR","marca":"DELL","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"210","localizacao":"Loja","item":"MONITOR DE COMPUTADOR","marca":"DELL","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"211","localizacao":"Loja","item":"MONITOR DE COMPUTADOR","marca":"DELL","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"212","localizacao":"Loja","item":"CPU","marca":"DELL","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"213","localizacao":"Loja","item":"CPU","marca":"DELL","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"214","localizacao":"Loja","item":"CPU","marca":"DELL","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"215","localizacao":"Loja","item":"NOBREAK","marca":"INTELBRAS","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"216","localizacao":"Loja","item":"NOBREAK","marca":"INTELBRAS","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"217","localizacao":"Loja","item":"IMPRESSORA TEMICA","marca":"EPSON","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"218","localizacao":"Loja","item":"IMPRESSORA TEMICA","marca":"EPSON","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"219","localizacao":"Loja","item":"IMPRESSORA TEMICA","marca":"EPSON","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"220","localizacao":"Loja","item":"ROTEADOR","marca":"INTELBRAS","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"221","localizacao":"Loja","item":"MESA ESCRIVANINHA","marca":"S/M","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"222","localizacao":"Loja","item":"ETIQUETADORA AZUL","marca":"WESTERN","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"223","localizacao":"Loja","item":"ETIQUETADORA LARANJA","marca":"FOX","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"224","localizacao":"Loja","item":"ETIQUETADORA VERMELHA","marca":"KAZ","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"225","localizacao":"Loja","item":"SUPORTE PARA FITA ADESIVA","marca":"JOCAR OFFICE","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"226","localizacao":"Loja","item":"CONTROLE REMOTO DO AR CONDICIONADO","marca":"","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"227","localizacao":"Loja","item":"CONTROLE REMOTO DO AR CONDICIONADO","marca":"ELGIN","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"228","localizacao":"Loja","item":"CONTROLE REMOTO DO AR CONDICIONADO","marca":"ELGIN","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"229","localizacao":"Loja","item":"CONTROLE REMOTO DO AR CONDICIONADO","marca":"MIDEIA","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"230","localizacao":"Loja","item":"CONTROLE REMOTO DO AR CONDICIONADO","marca":"MIDEIA","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"231","localizacao":"Loja","item":"CONTROLE REMOTO DA CONTINA DE AR","marca":"EOS*","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"232","localizacao":"Loja","item":"CONTROLE REMOTO DA CONTINA DE AR","marca":"EOS*","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"233","localizacao":"Loja","item":"CORTINA DE AR","marca":"EOS*","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"234","localizacao":"Loja","item":"CORTINA DE AR","marca":"EOS*","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"235","localizacao":"Loja","item":"PAINEL PLANEJADO DE PAREDE","marca":"PLANEJADO","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"236","localizacao":"Loja","item":"BANQUETA TURQUIA ALTA","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"237","localizacao":"Loja","item":"BANQUETA TURQUIA ALTA","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"238","localizacao":"Loja","item":"BANQUETA TURQUIA ALTA","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"239","localizacao":"Loja","item":"BANQUETA TURQUIA ALTA","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"240","localizacao":"Loja","item":"LIXEIRA METAL ARAMADO 10 LITROS","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"241","localizacao":"Loja","item":"LIXEIRA METAL PRETA 10 LITROS","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"242","localizacao":"Loja","item":"LIXEIRA METAL PRETA10 LITROS","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"243","localizacao":"Loja","item":"LIXEIRA METAL PRETA 10 LITROS","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"244","localizacao":"Loja","item":"PRATELEIRA DE ALUMINIO ESTOQUE","marca":"S/M","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"245","localizacao":"Loja","item":"PRATELEIRA DE ALUMINIO ESTOQUE","marca":"S/M","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"246","localizacao":"Loja","item":"PRATELEIRA DE ALUMINIO ESTOQUE","marca":"S/M","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"247","localizacao":"Loja","item":"PRATELEIRA DE ALUMINIO ESTOQUE","marca":"S/M","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"248","localizacao":"Loja","item":"PRATELEIRA DE ALUMINIO ESTOQUE","marca":"S/M","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"249","localizacao":"Loja","item":"PRATELEIRA DE ALUMINIO ESTOQUE","marca":"S/M","saldo":1,"responsavel":"MOVEIS DA LOJA"},
+{"id":"250","localizacao":"Loja","item":"PASSADEIRA A VAPOR","marca":"CADENCE","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"251","localizacao":"Loja","item":"ESCADA","marca":"REAL","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"252","localizacao":"Loja","item":"QUADRO DE PLANEJAMETO","marca":"S/M","saldo":1,"responsavel":"OBJETO DE USO DA LOJA"},
+{"id":"253","localizacao":"Loja","item":"AMPLIFICADOR DE SOM","marca":"TARAMPS","saldo":1,"responsavel":"ELETRÔNICO DA LOJA"},
+{"id":"325","localizacao":"Fotos e videos","item":"IMPRESSORA FOTOS","marca":"DNP","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"326","localizacao":"Fotos e videos","item":"IMPRESSORA FOTOS","marca":"DNP","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"327","localizacao":"Fotos e videos","item":"CADEIRA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"328","localizacao":"Fotos e videos","item":"CADEIRA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"329","localizacao":"Fotos e videos","item":"CADEIRA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"330","localizacao":"Fotos e videos","item":"CADEIRA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"331","localizacao":"Fotos e videos","item":"CADEIRA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"332","localizacao":"Fotos e videos","item":"ESCRIVANINHA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"333","localizacao":"Fotos e videos","item":"ESCRIVANINHA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"334","localizacao":"Fotos e videos","item":"ESCRIVANINHA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"335","localizacao":"Fotos e videos","item":"ESCRIVANINHA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"336","localizacao":"Fotos e videos","item":"MOUSE","marca":"LOGITECH","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"337","localizacao":"Fotos e videos","item":"MOUSE","marca":"MAXMIDIA","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"338","localizacao":"Fotos e videos","item":"MOUSE","marca":"DELL","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"339","localizacao":"Fotos e videos","item":"MOUSE","marca":"LOGITECH","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"340","localizacao":"Fotos e videos","item":"TECLADO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"341","localizacao":"Fotos e videos","item":"TECLADO","marca":"DELL","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"342","localizacao":"Fotos e videos","item":"TECLADO","marca":"DELL","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"343","localizacao":"Fotos e videos","item":"MONITOR","marca":"PHILIPS","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"344","localizacao":"Fotos e videos","item":"MONITOR","marca":"DELL","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"345","localizacao":"Fotos e videos","item":"MONITOR","marca":"PHILIPS","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"346","localizacao":"Fotos e videos","item":"MONITOR","marca":"PHILIPS","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"347","localizacao":"Fotos e videos","item":"CPU","marca":"BLUE CASE","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"348","localizacao":"Fotos e videos","item":"CPU","marca":"HAYOM","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"349","localizacao":"Fotos e videos","item":"CPU","marca":"INTEL","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"350","localizacao":"Fotos e videos","item":"CPU","marca":"DELL","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"351","localizacao":"Fotos e videos","item":"CPU","marca":"GEFORCE GTX","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"352","localizacao":"Fotos e videos","item":"ESTABILIZADOR/PC","marca":"TS SHARA","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"353","localizacao":"Fotos e videos","item":"ESTABILIZADOR/PC","marca":"SMS","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"354","localizacao":"Fotos e videos","item":"ESTABILIZADOR/PC","marca":"INTELBRAS","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"355","localizacao":"Fotos e videos","item":"MAQUININHA DE CARTAO","marca":"CIELO","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"356","localizacao":"Fotos e videos","item":"MAQUININHA DE CARTAO","marca":"CIELO","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"357","localizacao":"Fotos e videos","item":"QUADRO BRANCO","marca":"STALO","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"358","localizacao":"Fotos e videos","item":"LIXEIRA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"359","localizacao":"Fotos e videos","item":"ARMARIO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"360","localizacao":"Fotos e videos","item":"ARMARIO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"361","localizacao":"Fotos e videos","item":"AR CONDICIONADO","marca":"MIDEA","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"362","localizacao":"Fotos e videos","item":"CAMERA DE SEGURANCA","marca":"INTEBRAS","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"363","localizacao":"Fotos e videos","item":"CAIXA ORGANIZADORA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"364","localizacao":"Fotos e videos","item":"CONTROLE AR CONDICIONADO","marca":"MIDEA","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"365","localizacao":"Fotos e videos","item":"CELULAR","marca":"POCO","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"366","localizacao":"Fotos e videos","item":"PLACA DE PREÇO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"367","localizacao":"Fotos e videos","item":"GRAMPEADOR","marca":"MASTERPRINT","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"368","localizacao":"Fotos e videos","item":"GRAMPEADOR","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"369","localizacao":"Fotos e videos","item":"AROMATIZADOR","marca":"COLORS","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"370","localizacao":"Fotos e videos","item":"PORTA NOTONHA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"371","localizacao":"Fotos e videos","item":"ROTEADOR","marca":"TPLINK","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"372","localizacao":"Fotos e videos","item":"MONITOR","marca":"AOC","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"373","localizacao":"Fotos e videos","item":"MONITOR","marca":"DELL","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"374","localizacao":"Fotos e videos","item":"FURADOR","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"375","localizacao":"Fotos e videos","item":"CORTINA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"376","localizacao":"Fotos e videos","item":"CORTINA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"377","localizacao":"Fotos e videos","item":"NOTBOOK","marca":"LENOVO","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"378","localizacao":"Fotos e videos","item":"REGUA","marca":"CARBRINK","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"379","localizacao":"Fotos e videos","item":"hd externo","marca":"TOSHIBA","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"380","localizacao":"Fotos e videos","item":"hd externo","marca":"TOSHIBA","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"381","localizacao":"Fotos e videos","item":"KIT DE CHAVES","marca":"ECCODA","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"382","localizacao":"Fotos e videos","item":"EXTENSÃO","marca":"MEGATRON","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"383","localizacao":"Fotos e videos","item":"ADAPTADOR DE REDE","marca":"GIGABIT LAN","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"384","localizacao":"Fotos e videos","item":"CAMERA DIGITAL EOS650D","marca":"CANON","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"385","localizacao":"Fotos e videos","item":"CAMERA DIGITAL EOS550D","marca":"CANON","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"386","localizacao":"Fotos e videos","item":"SWITCH DE MESA","marca":"MERCUSYS","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"387","localizacao":"Fotos e videos","item":"CAMERA DIGITAL EOS650D","marca":"CANON","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"388","localizacao":"Fotos e videos","item":"YN565EXIII SPEEDLITE","marca":"YONGNUO","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"389","localizacao":"Fotos e videos","item":"CAMERA HERO 5","marca":"GOPRO","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"390","localizacao":"Fotos e videos","item":"NOTEBOOK","marca":"ACER","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"391","localizacao":"Fotos e videos","item":"TABLET","marca":"REDMI","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"392","localizacao":"Fotos e videos","item":"CAPA PROTETORA TABLET","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"393","localizacao":"Fotos e videos","item":"BANCO DE MADEIRA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"394","localizacao":"Fotos e videos","item":"BANCO DE MADEIRA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"395","localizacao":"Fotos e videos","item":"SUPORTE DE CINTURA PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"396","localizacao":"Fotos e videos","item":"SUPORTE DE CINTURA PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"397","localizacao":"Fotos e videos","item":"SUPORTE DE CINTURA PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"398","localizacao":"Fotos e videos","item":"SUPORTE DE CINTURA PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"399","localizacao":"Fotos e videos","item":"SUPORTE DE CINTURA PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"400","localizacao":"Fotos e videos","item":"SUPORTE DE CINTURA PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"401","localizacao":"Fotos e videos","item":"SUPORTE DE CINTURA PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"402","localizacao":"Fotos e videos","item":"SUPORTE DE CINTURA PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"403","localizacao":"Fotos e videos","item":"SUPORTE DE CINTURA PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"404","localizacao":"Fotos e videos","item":"SUPORTE DE CINTURA PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"405","localizacao":"Fotos e videos","item":"SUPORTE DE CINTURA PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"406","localizacao":"Fotos e videos","item":"CAIXA ORGANIZADORA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"407","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"408","localizacao":"Fotos e videos","item":"BANCO DE APOIO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"409","localizacao":"Fotos e videos","item":"CABO CARREGADOR P/ NOTEBOOK","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"410","localizacao":"Fotos e videos","item":"TECLADO","marca":"DELL","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"411","localizacao":"Fotos e videos","item":"MOUSE","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"412","localizacao":"Fotos e videos","item":"EXTENSÃO","marca":"QUALITRONIX","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"413","localizacao":"Fotos e videos","item":"BALCÃO DE MDF EXTERNO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"414","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"415","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"416","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"417","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"418","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"419","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"420","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"421","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"422","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"423","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"424","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"425","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"426","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"427","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"428","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"429","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"430","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"431","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"432","localizacao":"Fotos e videos","item":"BASTÃO DE SUPORTE PARA CÂMERAS","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"433","localizacao":"Fotos e videos","item":"ROTEADOR DE INTERNET","marca":"INTELBRAS","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"434","localizacao":"Fotos e videos","item":"CABO DE INTERNET","marca":"EXBOM","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"435","localizacao":"Fotos e videos","item":"CAIXA ORGANIZADORA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"436","localizacao":"Fotos e videos","item":"MODEM","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"437","localizacao":"Fotos e videos","item":"NOBREAK","marca":"INTELBRAS","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"439","localizacao":"Fotos e videos","item":"CPU","marca":"DELL","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"440","localizacao":"Fotos e videos","item":"CARREGADOR DE BATERIAS","marca":"INSTA360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"441","localizacao":"Fotos e videos","item":"CABO USBC DUPLO","marca":"INSTA361","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"442","localizacao":"Fotos e videos","item":"CABO USBC DUPLO","marca":"INSTA362","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"443","localizacao":"Fotos e videos","item":"CABO USB MICRO USB","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"444","localizacao":"Fotos e videos","item":"LONA PLASTICA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"445","localizacao":"Fotos e videos","item":"LONA PLASTICA","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"446","localizacao":"Fotos e videos","item":"NICHO MDF","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"447","localizacao":"Fotos e videos","item":"NICHO MDF","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"448","localizacao":"Fotos e videos","item":"CADEADO","marca":"PADO BRAZIL","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"449","localizacao":"Fotos e videos","item":"CADEADO","marca":"PADO BRAZIL","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"450","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"451","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"452","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"453","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"454","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"456","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"457","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"458","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"459","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"460","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"461","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"462","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"463","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"464","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"465","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"466","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"467","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"468","localizacao":"Fotos e videos","item":"CAMERA 360","marca":"INSTA 360","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"469","localizacao":"Fotos e videos","item":"MOSQUETÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"470","localizacao":"Fotos e videos","item":"MOSQUETÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"471","localizacao":"Fotos e videos","item":"MOSQUETÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"472","localizacao":"Fotos e videos","item":"MOSQUETÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"473","localizacao":"Fotos e videos","item":"MOSQUETÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"474","localizacao":"Fotos e videos","item":"MOSQUETÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"475","localizacao":"Fotos e videos","item":"MOSQUETÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"476","localizacao":"Fotos e videos","item":"MOSQUETÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"477","localizacao":"Fotos e videos","item":"MOSQUETÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"478","localizacao":"Fotos e videos","item":"MOSQUETÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"479","localizacao":"Fotos e videos","item":"MOSQUETÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"480","localizacao":"Fotos e videos","item":"MOSQUETÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"481","localizacao":"Fotos e videos","item":"EXTENSOR DE CINTURÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"482","localizacao":"Fotos e videos","item":"EXTENSOR DE CINTURÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"483","localizacao":"Fotos e videos","item":"EXTENSOR DE CINTURÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"484","localizacao":"Fotos e videos","item":"EXTENSOR DE CINTURÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"485","localizacao":"Fotos e videos","item":"EXTENSOR DE CINTURÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"486","localizacao":"Fotos e videos","item":"EXTENSOR DE CINTURÃO","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"487","localizacao":"Fotos e videos","item":"cabinete servidores","marca":"S/M","saldo":1,"responsavel":"Alan fotos e videos"},
+{"id":"646","localizacao":"Sala SGS","item":"Notebook","marca":"DELL","saldo":1,"responsavel":"Paola"},
+{"id":"647","localizacao":"Sala SGS","item":"Notebook","marca":"HP","saldo":1,"responsavel":"Laynara"},
+{"id":"638","localizacao":"Sala SGS","item":"Dispenser de papel","marca":"Master","saldo":1,"responsavel":"SGS"},
+{"id":"639","localizacao":"Sala SGS","item":"Régua de energia","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"640","localizacao":"Sala SGS","item":"Carregador Rádio Tipo C","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"641","localizacao":"Sala SGS","item":"Carregador Rádio Tipo C","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"635","localizacao":"Sala SGS","item":"Carregador do Rádio Amarelo","marca":"Motorola","saldo":1,"responsavel":"SGS"},
+{"id":"636","localizacao":"Sala SGS","item":"Carregador do Rádio Amarelo","marca":"Motorola","saldo":1,"responsavel":"SGS"},
+{"id":"642","localizacao":"Sala SGS","item":"Carregador do Rádio Amarelo","marca":"Motorola","saldo":1,"responsavel":"SGS"},
+{"id":"634","localizacao":"Sala SGS","item":"Lixeira p/ lixo biológico","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"633","localizacao":"Sala SGS","item":"Cadeira de rodas","marca":"Dellamed","saldo":1,"responsavel":"SGS"},
+{"id":"632","localizacao":"Sala SGS","item":"Suporte p/ aferir pressão","marca":"Salute","saldo":1,"responsavel":"SGS"},
+{"id":"637","localizacao":"Sala SGS","item":"Armário cinza","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"625","localizacao":"Sala SGS","item":"Maleta de P.S maior","marca":"Nitron","saldo":1,"responsavel":"SGS"},
+{"id":"631","localizacao":"Sala SGS","item":"Maleta de P.S menor","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"630","localizacao":"Sala SGS","item":"Porta caneta","marca":"BRW","saldo":1,"responsavel":"SGS"},
+{"id":"629","localizacao":"Sala SGS","item":"Organizador de mesa","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"628","localizacao":"Sala SGS","item":"Grampeador","marca":"Jocar Office","saldo":1,"responsavel":"SGS"},
+{"id":"627","localizacao":"Sala SGS","item":"Prancheta Monitoria","marca":"S/Marca","saldo":7,"responsavel":"Monitoria"},
+{"id":"626","localizacao":"Sala SGS","item":"Rádio verde / ID na bateria","marca":"Motorola","saldo":1,"responsavel":"P3"},
+{"id":"624","localizacao":"Sala SGS","item":"Estilete Laranja","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"623","localizacao":"Sala SGS","item":"Cadeira de Plástico Preta","marca":"S/Marca","saldo":1,"responsavel":"Laynara"},
+{"id":"622","localizacao":"Sala SGS","item":"Mesa Marrom","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"621","localizacao":"Sala SGS","item":"Lixeira Preta Redonda","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"620","localizacao":"Sala SGS","item":"Rádio Amarelo / ID na bateria","marca":"Motorola","saldo":1,"responsavel":"Bruno"},
+{"id":"619","localizacao":"Sala SGS","item":"Cadeira de rodinha escritório","marca":"S/Marca","saldo":1,"responsavel":"Paola"},
+{"id":"613","localizacao":"Sala SGS","item":"Rádio Amarelo / ID na bateria","marca":"Motorola","saldo":1,"responsavel":"Ponte"},
+{"id":"614","localizacao":"Sala SGS","item":"Rádio Amarelo / ID na bateria","marca":"Motorola","saldo":1,"responsavel":"Mirante Escondido"},
+{"id":"615","localizacao":"Sala SGS","item":"Rádio Amarelo / ID na bateria","marca":"Motorola","saldo":1,"responsavel":"Mirante Clássico"},
+{"id":"616","localizacao":"Sala SGS","item":"Rádio Amarelo / ID na bateria","marca":"Motorola","saldo":1,"responsavel":"P1"},
+{"id":"617","localizacao":"Sala SGS","item":"Rádio verde / ID na bateria","marca":"Motorola","saldo":1,"responsavel":"P2"},
+{"id":"618","localizacao":"Sala SGS","item":"Rádio Amarelo / ID na bateria","marca":"Motorola","saldo":1,"responsavel":"Estacionamento"},
+{"id":"586","localizacao":"Sala SGS","item":"Ar condionado","marca":"Springer Midea","saldo":1,"responsavel":"SGS"},
+{"id":"585","localizacao":"Sala SGS","item":"Controle do ar condicionado","marca":"Springer Midea","saldo":1,"responsavel":"SGS"},
+{"id":"612","localizacao":"Sala de documentos","item":"Armário cinza","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"611","localizacao":"Sala de documentos","item":"Prateleira de aço","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"610","localizacao":"Sala de documentos","item":"Caixa preta organizadora","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"609","localizacao":"Sala de documentos","item":"Oxímetro de dedo","marca":"Multilaser","saldo":1,"responsavel":"SGS"},
+{"id":"608","localizacao":"Sala de documentos","item":"Oxímetro de dedo","marca":"Multilaser","saldo":1,"responsavel":"SGS"},
+{"id":"607","localizacao":"Sala de documentos","item":"Luminária de emergência","marca":"Segurimax","saldo":1,"responsavel":"SGS"},
+{"id":"606","localizacao":"Sala de documentos","item":"Cadeira de rodas","marca":"Dellamed","saldo":1,"responsavel":"SGS"},
+{"id":"605","localizacao":"Sala de documentos","item":"Luminária de emergência","marca":"Segurimax","saldo":1,"responsavel":"SGS"},
+{"id":"604","localizacao":"Sala de documentos","item":"Rádio Preto / ID na bateria","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"603","localizacao":"Sala de documentos","item":"Rádio Preto / ID na bateria","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"602","localizacao":"Sala de documentos","item":"Rádio Preto / ID na bateria","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"601","localizacao":"Sala de documentos","item":"Rádio Preto / ID na bateria","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"600","localizacao":"Sala de documentos","item":"Rádio Preto / ID na bateria","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"599","localizacao":"Sala de documentos","item":"Rádio Preto / ID na bateria","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"598","localizacao":"Sala de documentos","item":"Rádio Preto / ID na bateria","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"597","localizacao":"Sala de documentos","item":"Carregador do rádio preto","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"596","localizacao":"Sala de documentos","item":"Carregador do rádio preto","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"595","localizacao":"Sala de documentos","item":"Carregador do rádio preto","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"594","localizacao":"Sala de documentos","item":"Carregador do rádio preto","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"593","localizacao":"Sala de documentos","item":"Carregador do rádio preto","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"592","localizacao":"Sala de documentos","item":"Carregador do rádio preto","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"591","localizacao":"Sala de documentos","item":"Carregador do rádio preto","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"590","localizacao":"Sala de documentos","item":"Carregador do rádio preto","marca":"Baofeng","saldo":1,"responsavel":"SGS"},
+{"id":"589","localizacao":"Sala de documentos","item":"Prancha de resgate SKED","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"588","localizacao":"Sala de documentos","item":"Estetoscópio Preto","marca":"P.A Med","saldo":1,"responsavel":"SGS"},
+{"id":"587","localizacao":"Sala de documentos","item":"Esfigmomanômetro Preto","marca":"P.A Med","saldo":1,"responsavel":"SGS"},
+{"id":"584","localizacao":"Sala de documentos","item":"Prancha rígida de resgate","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"583","localizacao":"Sala de documentos","item":"Máscara Poket APH","marca":"Resgate APH","saldo":1,"responsavel":"SGS"},
+{"id":"582","localizacao":"Sala de documentos","item":"Máscara Poket APH","marca":"S/Marca","saldo":1,"responsavel":"SGS"},
+{"id":"643","localizacao":"RH e DP","item":"Notebook","marca":"ACER","saldo":1,"responsavel":"Gilmara Gadben - RH"},
+{"id":"998","localizacao":"RH e DP","item":"Chip corporativo","marca":"VIVO","saldo":1,"responsavel":"Gilmara Gadben - RH (37) 9931-9347"},
+{"id":"644","localizacao":"RH e DP","item":"Notebook","marca":"DELL","saldo":1,"responsavel":"Fabiana DP"},
+{"id":"645","localizacao":"RH e DP","item":"Notebook","marca":"DELL","saldo":1,"responsavel":"Bruno Teixeira - GOP"},
+{"id":"999","localizacao":"RH e DP","item":"Chip corporativo","marca":"VIVO","saldo":1,"responsavel":"Bruno Teixeira - GOP (37) 9931-3368"},
+{"id":"856","localizacao":"RH e DP","item":"Projetor","marca":"","saldo":1,"responsavel":"Bruno Teixeira - GOP"},
+{"id":"103","localizacao":"I.N","item":"Notebook","marca":"DELL","saldo":1,"responsavel":"Thiago Lima"}
+];
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderTable(data) {
+  const tbody = document.getElementById('tableBody');
+  const statCount = document.getElementById('statCount');
+  const statSum = document.getElementById('statSum');
+
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="no-results">' +
+      '<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2d7a3a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+      'Nenhum item encontrado para esta busca.</td></tr>';
+    statCount.textContent = '0';
+    statSum.textContent = '0';
+    return;
+  }
+
+  let html = '';
+  let totalSaldo = 0;
+
+  for (let i = 0; i < data.length; i++) {
+    const row = data[i];
+    totalSaldo += (row.saldo || 0);
+    html += '<tr>' +
+      '<td class="col-id">' + escapeHtml(row.id) + '</td>' +
+      '<td class="col-item">' + escapeHtml(row.item) + '</td>' +
+      '<td class="col-localizacao">' + escapeHtml(row.localizacao) + '</td>' +
+      '<td class="col-marca">' + escapeHtml(row.marca) + '</td>' +
+      '<td class="col-responsavel">' + escapeHtml(row.responsavel) + '</td>' +
+      '<td class="col-saldo"><span class="saldo-badge">' + escapeHtml(row.saldo) + '</span></td>' +
+      '</tr>';
+  }
+
+  tbody.innerHTML = html;
+  statCount.textContent = data.length.toLocaleString('pt-BR');
+  statSum.textContent = totalSaldo.toLocaleString('pt-BR');
+}
+
+function filterData(query) {
+  if (!query.trim()) return inventoryData;
+  const q = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return inventoryData.filter(function(row) {
+    const fields = [row.id, row.item, row.localizacao, row.marca, row.responsavel];
+    return fields.some(function(f) {
+      if (!f) return false;
+      return String(f).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf(q) !== -1;
+    });
+  });
+}
+
+document.getElementById('searchInput').addEventListener('input', function() {
+  renderTable(filterData(this.value));
+});
+
+// Initial render
+renderTable(inventoryData);
+</script>
+</body>
+</html>
